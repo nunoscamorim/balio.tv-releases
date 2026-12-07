@@ -1,0 +1,26 @@
+name: Publicar Release
+
+on:
+  push:
+    branches: [main]
+    paths: ['BalioCupTV.apk']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Criar Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(cat VERSION)
+          sha256sum -c BalioCupTV.apk.sha256
+          gh release create "$VERSION" BalioCupTV.apk BalioCupTV.apk.sha256 \
+            --title "Balio Cup TV $VERSION" \
+            --notes "APK universal assinado para Google TV / Android TV. SHA-256: $(cut -d' ' -f1 BalioCupTV.apk.sha256)" \
+            --latest
